@@ -2,8 +2,10 @@
 
 ## Doing
 ## Needs testing
+- **Research one real company** [High]: open it with `Open Big Goldie.bat` and take a company from blank to five rated bars and a pasted answer. The vision's exit test is the same thing on the phone, once it is published.
 ## Up next
-- **SEC fetch test** [High]: first step once the owner says to start (`claude/vision.md`, "Risky part first").
-- **Copy and paste test** [High]: is pasting to and from Claude on a phone bearable, with one real company?
-- **Open decisions**: index fund to compare with, sync or backup only, the exact gold, the paper-to-real rule (end of the vision).
+- **Number service on Cloudflare** [High]: owner imports the repo there (steps in `service/functions/sec.js`); then test whether the SEC answers Cloudflare. Then the copy and paste test on the phone.
+- **Ticker lookup**: needs a contact email for the SEC in `service/contact.txt`.
+- **Open decisions**: index fund to compare with, sync or backup only, the paper-to-real rule (end of the vision).
+- **Pick log** (phase 2): after the owner has done one real company.
 ## Ideas

@@ -1,6 +1,6 @@
 # Big Goldie Stocks: vision (draft)
 
-Status: planned 2026-12-22, not started. Building waits until the owner clears some open checks.
+Status: phase 1 (Research) built 2026-12-23 as 0.1.0, waiting on the owner's test. Later phases not started.
 Research behind it (in the GitHub root, not this repo): `claude/kit/mobile/research/leaders-comparison-stocks.html` (IDs such as GM1 refer to it).
 
 ## Core job
@@ -63,7 +63,7 @@ Trading, broker logins, options, crypto, day trading, price alerts, social featu
 
 ## Look and accessibility
 - Outside the Suite, beside Big Shiny (steel) and Big Punchy (copper).
-- Logo: the standard inverted work-app logo in gold. No dog.
+- Logo: A2, a gold slice with a white rising arrow (owner, 2026-12-23). No dog.
 - Antique gold, clearly apart from Big Nudgy's yellow and Big Punchy's copper. Needs a mockup of all three icons side by
   side, contrast checks, and its own row in `big-apps-colors.md` before any code.
 - Gains and losses show a sign and a word, never color alone.
@@ -96,5 +96,4 @@ A few months of results cannot show stock-picking skill.
 ## Open decisions
 - Which index fund to measure against (suggested: a total US market fund).
 - Sync in version one, or backup only (suggested: sync, same as Big Punchy).
-- The exact gold.
 - The paper-to-real rule above.

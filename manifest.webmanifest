@@ -1,0 +1,15 @@
+{
+  "name": "Big Goldie Stocks",
+  "short_name": "Big Goldie",
+  "description": "Research a company in your own words before you buy, and find out later if you were right.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
+  "icons": [
+    { "src": "goldie-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "goldie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "goldie-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

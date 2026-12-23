@@ -27,6 +27,7 @@ Bump it here and nowhere else. Two-part numbers (`v0.45`) are read as `0.45.0` a
 | dustys-ganjaria | `Version` in `Program.cs` |
 | knot-shop | `Version` in `Program.cs` |
 | lavaglass (Lavaglass) | `config/version` in `project.godot` |
+| goldie | `<span class="ver">` in the header, `index.html` |
 | maurydar | `<span class="ver">` in the header, `index.html` |
 | birb-engine | `<Version>` in `BirbEngine.csproj` |
 | srd-helper | `@version` in `srd-helper.user.js` and the panel constant below it (keep in step) |
