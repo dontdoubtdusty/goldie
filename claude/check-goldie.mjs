@@ -61,6 +61,8 @@ try {
   // First run
   await goto(URL0); await until(`document.querySelector('.intro')`);
   ok('first open saves nothing', !(await ev(`localStorage['goldie-v1']||''`)));
+  const turn = () => ev(`getComputedStyle(document.querySelector('.top .logo')).transform`), t0 = await turn(); await sleep(300); ok('logo turns', t0 !== await turn());
+  await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); ok('logo still with reduced motion', (await turn()) === 'none'); await p.scheme(false);
   await look('home-first');
   await tap('.co'); ok('example opens, finished', (await text()).includes('9 of 9 done')); await look('company-example');
   // Add by SEC number
