@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1 (2026-12-23)
+- Behind-the-scenes tidy-up: the shared Big app color names.
+
 ## 0.3.0 (2026-12-23)
 - Day/Night look, dark from 6 PM to 6 AM, beside Auto, Light and Dark.
 - Sync across devices with the same account as the other Big apps, a Share button for backups, and Erase all data.
