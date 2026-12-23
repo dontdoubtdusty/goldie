@@ -61,7 +61,7 @@ try {
   // First run
   await goto(URL0); await until(`document.querySelector('.intro')`);
   ok('first open saves nothing', !(await ev(`localStorage['goldie-v1']||''`)));
-  const turn = () => ev(`getComputedStyle(document.querySelector('.top .logo')).transform`), t0 = await turn(); await sleep(300); ok('logo turns', t0 !== await turn());
+  const turn = () => ev(`getComputedStyle(document.querySelector('.top .logo')).transform`), t0 = await turn(); let turned = false; for (let i = 0; i < 30 && !turned; i++) { await sleep(100); turned = t0 !== await turn(); } ok('logo turns', turned);   // up to 3 s, for a busy PC
   await p.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); ok('logo still with reduced motion', (await turn()) === 'none'); await p.scheme(false);
   await look('home-first');
   await tap('.co'); ok('example opens, finished', (await text()).includes('9 of 9 done')); await look('company-example');
@@ -116,11 +116,32 @@ try {
   await hash(`c/${id}`); await tap('[data-a=delco]'); ok('deleted', !(await text()).includes('TESTBURGER INC\n')); await tap('#toast button'); ok('undo brings it back', (await S('.name')) === 'TESTBURGER INC');
   await hash('add'); await type('#atk', 'tbrg'); await tap('#abtn'); await until(`location.hash.startsWith('#c/')`); ok('same company not added twice', (await ev(`JSON.parse(localStorage['goldie-v1']).companies.length`)) === 2);
   await hash('settings'); await look('settings');
+  // The four looks. Day/Night is checked at each side of 6 AM and 6 PM, and its timer at the change
+  const at = (h, m = 0) => ev(`(()=>{const D=window.RealDate=window.RealDate||Date,t=new D(2026,11,23,${h},${m}).getTime();window.Date=class extends D{constructor(...a){a.length?super(...a):super(t)}static now(){return t}};theme();const r=document.documentElement.dataset.theme;window.Date=D;return r})()`);
+  const looks = await ev(`[...document.querySelectorAll('[name=theme]')].map(x=>x.value).join()`); ok('four looks, Auto first', looks === 'system,daynight,light,dark' && await ev(`document.querySelector('[name=theme]').checked`), looks);
+  const pickLook = v => ev(`document.querySelector('[name=theme][value=${v}]').click()`);
+  await tap('.rate label:nth-child(2)'); ok('Day/Night is saved', (await ev(`JSON.parse(localStorage['goldie-v1']).set.theme`)) === 'daynight');
+  const day = []; for (const [h, m] of [[5, 59], [6, 0], [17, 59], [18, 0], [23, 0]]) day.push(await at(h, m)); ok('dark from 6 PM to 6 AM', day.join() === 'dark,light,light,dark,dark', day.join());
+  const wait = await ev(`(()=>{const o=setTimeout,D=Date,t=new D(2026,11,23,17,59).getTime();let w;window.setTimeout=(f,ms)=>{w=[f===theme,Math.round(ms/1000)];return 0};window.Date=class extends D{constructor(...a){a.length?super(...a):super(t)}};theme();window.setTimeout=o;window.Date=D;theme();return w.join()})()`); ok('switches by itself at 6 PM', wait === 'true,61', wait);
+  await p.scheme(true); await pickLook('light'); ok('Light stays light', (await ev('document.documentElement.dataset.theme')) === 'light'); await pickLook('system'); ok('Auto follows the device', (await ev('document.documentElement.dataset.theme')) === 'dark'); await p.scheme(false);
+  // Sync card, a half-typed email, a copy from another device, and one that is not ours
+  await type('.cs-f input[type=email]', 'a@b'); await ev('syncCard()'); ok('half-typed email stays', (await ev(`document.querySelector('.cs-f input').value`)) === 'a@b');
+  ok('sync brings another copy', await ev(`(()=>{const was=JSON.stringify(S),d=JSON.parse(was);d.companies[1].name='SYNCED';applySync(d);const got=JSON.parse(localStorage['goldie-v1']).companies[1].name;applySync(JSON.parse(was));return got==='SYNCED'})()`));
+  ok('sync refuses other data', await ev(`(()=>{const was=localStorage['goldie-v1'];try{applySync({weeks:{}});return false}catch(e){return localStorage['goldie-v1']===was}})()`));
+  ok('a save is noted for sync', await ev(`(()=>{S.set.x=1;save();delete S.set.x;save();return JSON.parse(localStorage['goldie-v1:cloud']).dirty===true})()`));
+  // Another window's save is picked up, not written over
+  await ev(`(()=>{const d=JSON.parse(localStorage['goldie-v1']);d.companies[1].wrong='from the other window';localStorage['goldie-v1']=JSON.stringify(d);dispatchEvent(new StorageEvent('storage',{key:'goldie-v1',newValue:localStorage['goldie-v1']}))})()`); ok('other window is not overwritten', (await ev('save(),S.companies[1].wrong')) === 'from the other window');
+  // Backup by download, then erase and undo
+  await p.send('Browser.setDownloadBehavior', { behavior: 'deny' }); await tap('[data-a=backup]'); ok('last backup is dated', (await text()).includes('Last backup: '));
+  await tap('[data-a=erase]'); await look('ask'); await tap('#ask .quiet'); ok('erase can be cancelled', (await S('.name')) === 'TESTBURGER INC');
+  await tap('[data-a=erase]'); await tap('#asky'); ok('erased', !(await text()).includes('TESTBURGER')); await tap('#toast button'); ok('erase can be undone', (await S('.name')) === 'TESTBURGER INC'); await hash('settings');
+  // The first screen is there before the app's own code runs
+  await hash(''); await sleep(800); ok('first screen kept for next open', await ev(`JSON.parse(localStorage['goldie-v1-snap']).h.app.includes('TESTBURGER')`)); await hash('settings');
   // Backups: a wrong file changes nothing, a real one restores
   const before = await ev(`localStorage['goldie-v1']`), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'goldie-bk-'));
   const { root } = await p.send('DOM.getDocument'), pick = async (name, body) => { fs.writeFileSync(path.join(tmp, name), body); const { nodeId } = await p.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#imp' }); await p.send('DOM.setFileInputFiles', { nodeId, files: [path.join(tmp, name)] }); await sleep(300); };
   await pick('bad.json', '{"items":[1]}'); ok('wrong file refused', (await ev(`localStorage['goldie-v1']`)) === before && (await text()).includes('not a Big Goldie backup'));
-  const one = JSON.parse(before); one.companies = one.companies.slice(1); one.companies[0].name = 'FROM BACKUP'; await pick('good.json', JSON.stringify(one)); ok('backup restored', (await S('.name')) === 'FROM BACKUP');
+  const one = JSON.parse(before); one.companies = one.companies.slice(1); one.companies[0].name = 'FROM BACKUP'; await pick('good.json', JSON.stringify(one)); ok('restore asks first', (await S('.name')) !== 'FROM BACKUP'); await tap('#asky'); ok('backup restored', (await S('.name')) === 'FROM BACKUP');
   fs.rmSync(tmp, { recursive: true });
   // Saves of the wrong shape never blank the app, and are kept aside. The app is closed first so it cannot save over them.
   for (const raw of ['{broken', '[]', '5', '{"v":1,"companies":"x"}', '{"v":1,"companies":[null,{},{"id":"z","nums":[{"fig":"constructor"}],"bars":{"business":{"log":[{"r":"Great"}]}},"challenge":5}]}']) {

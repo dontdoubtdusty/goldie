@@ -9,8 +9,8 @@ Big Shiny and Big Punchy. Phase 1 (Research) is built, 0.1.0; the pick log and t
 ## Run, build, test
 - Run: `Open Big Goldie.bat` (starts `serve.mjs` on http://localhost:8793/ and opens the browser). Keep the port: the
   browser files saved data under it. Published from `main` at https://dontdoubtdusty.github.io/goldie/ (public repo).
-- `index.html` holds the page and styles, `goldie.js` the app, `service/sec.mjs` the SEC number service (plain
-  fetch; `serve.mjs` runs it here, `service/functions/sec.js` on Cloudflare Pages, project `big-goldie`). `guard.js` is a copy of the kit's; `fonts/` came from Big Punchy.
+- `index.html` holds the page, styles and app in one file, like the other Big apps; `service/sec.mjs` the SEC number service (plain
+  fetch; `serve.mjs` runs it here, `service/functions/sec.js` on Cloudflare Pages, project `big-goldie`). `guard.js`, `feedback.js`, `sync.js` and `net.js` are copies of the kit's (change the master); `fonts/` came from Big Punchy.
 - `node claude/check-goldie.mjs [shots folder]`: the whole research flow on a phone screen with a made-up SEC. Ends GOLDIE OK.
 - `node claude/check-sec.mjs 21344 19617 726728 789019`: live numbers against the filings themselves. Ends SEC OK.
 - From the root: `node claude/kit/mobile/tools/app-check.js goldie --gate --fixtures goldie/claude/fixtures`.
@@ -28,6 +28,6 @@ Big Shiny and Big Punchy. Phase 1 (Research) is built, 0.1.0; the pick log and t
 ## Project rules
 - A research notebook, not financial advice. It never places trades.
 - Holdings and dollar amounts never go in the repo. Fixtures are made up.
-- Saved data: key `goldie-v1`, `MIGRATIONS` in `goldie.js`; `shape()` repairs odd saves, so new fields go there too. Money is
+- Saved data: key `goldie-v1`, `MIGRATIONS` in `index.html`; `shape()` repairs odd saves, so new fields go there too. Money is
   whole cents, per-share values are ten-thousandths of a dollar.
 - The question for Claude is built in `prompt()`. When the pick log comes, amounts and holdings must stay out of it.

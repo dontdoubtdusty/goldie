@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-23)
+- Day/Night look, dark from 6 PM to 6 AM, beside Auto, Light and Dark.
+- Sync across devices with the same account as the other Big apps, a Share button for backups, and Erase all data.
+- Taps buzz and press in, the app opens faster on a weak signal, and it looks more like the other Big apps.
+
 ## 0.2.1 (2026-12-23)
 - The logo at the top turns slowly, like in the other Big apps.
 

@@ -22,7 +22,7 @@ the small window open while you fetch numbers.
 To fetch numbers, the app needs the company's SEC number (CIK). The Add screen links to the SEC's search page.
 
 ## Known limits
-- Research lives in one browser on one device; there is no sync. Use **Settings**, **Download a backup** now and then.
+- Research lives on one device unless you sign in under **Settings**, **Sync across devices**. With sync, the newest save wins. Use **Settings**, **Download a backup** now and then.
 - No pick log, no comparing with an index fund and no side-by-side view yet.
 - Numbers come from US yearly reports. Some companies leave a figure out; type it in instead.
 - A research notebook, not financial advice. It never places trades.

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* iPhone and iPad zoom the page in when you tap a box whose text is under 16px, and stay zoomed. maximum-scale stops that; iOS still lets you pinch to zoom. Other phones are left alone, since there it would block pinch zoom. */if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('meta[name=viewport]').content+=', maximum-scale=1'</script>
 <meta name="color-scheme" content="light dark">
 <title>Big Goldie</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -8,7 +9,7 @@
 <link rel="apple-touch-icon" href="goldie-apple-180.png">
 <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1a14" media="(prefers-color-scheme: dark)">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Big Goldie">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Big Goldie">
 <style>
 /* Fonts ship with the app (fonts/, SIL Open Font License), so it opens and looks right with no connection */
 @font-face{font-family:'Fredoka';font-weight:500 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format('woff2')}
@@ -22,7 +23,7 @@
 
 /* ===== Base ===== */
 *{box-sizing:border-box}html{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--tx);font:500 16px/1.5 'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));min-height:100vh;overflow-wrap:anywhere}
+body{margin:0;background:radial-gradient(900px 440px at 50% -140px,color-mix(in srgb,var(--pc) 13%,transparent),transparent 72%) no-repeat,var(--bg);color:var(--tx);font:500 16px/1.5 'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));min-height:100vh;overflow-wrap:anywhere}
 button,input,select,textarea{font:inherit;color:inherit}
 main{max-width:600px;margin:0 auto;padding:14px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 h2,h3{margin:0 0 10px;font-family:var(--fd);font-weight:600;line-height:1.25}h2{font-size:22px;color:var(--brand)}h3{font-size:19px}
@@ -30,11 +31,14 @@ p{margin:0 0 10px}p:last-child{margin-bottom:0}a{color:var(--brand)}
 .mu{color:var(--mu);font-size:14px}.sec{display:block;font-size:14px;font-weight:700;color:var(--mu)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card{display:block;border-radius:22px;box-shadow:var(--sh);background:var(--card);border:1px solid var(--bd);padding:18px 16px;color:var(--tx);text-decoration:none}
+/* The thin stripe on top of each card, as in the other Big apps */
+main .card{background-image:linear-gradient(90deg,var(--pc),var(--ink));background-size:100% 5px;background-repeat:no-repeat;background-origin:border-box}
 .grp{margin:8px 4px -4px;font-size:19px}
 
 /* ===== Buttons and fields ===== */
 button,.btn{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;width:100%;min-height:52px;background:var(--ink);color:#fff;border:0;border-radius:16px;padding:10px 16px;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
-button:active,.btn:active{transform:scale(.97)}button:disabled{opacity:.5}
+/* Pressed looks: .prs is added by feedback.js so quick taps show too */
+button:is(:active,.prs),.btn:is(:active,.prs){transform:scale(.95);filter:brightness(.95)}button:disabled{opacity:.5}
 button.quiet,.btn.quiet{background:none;color:var(--tx);border:1.5px solid var(--bd)}
 button.g{background:none;color:var(--mu)}button.x{background:none;color:var(--neg)}
 button+button,.btn+button,button+.btn,p+.btn{margin-top:8px}
@@ -55,9 +59,14 @@ textarea{resize:vertical;line-height:1.5;display:block;margin-bottom:10px;field-
 .rate input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
 .rate input:focus-visible+span{outline:2px solid var(--fr);outline-offset:2px;box-shadow:0 0 0 2px var(--fh)}
 
+button.danger{background:#c81e4a}
+.seg{display:flex;gap:8px;margin-top:6px}.seg button{margin:0;background:none;color:var(--tx);border:1.5px solid var(--bd)}.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+input[type=email],input[type=password]{min-height:50px;padding:11px 12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--fld);font-weight:600}
+#sync:empty{display:none}.cs-row button{margin:0}#sync .cs-link{width:auto;min-height:48px}
+
 /* ===== Header ===== */
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--bd);padding:calc(4px + env(safe-area-inset-top,0px)) 6px 4px}
-.top .tt{display:flex;align-items:center;gap:8px;font:600 20px/1.2 var(--fd);color:var(--tx);text-decoration:none;min-height:48px;white-space:nowrap}.jz{color:var(--brand);font-weight:700}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--bd);padding:calc(4px + env(safe-area-inset-top,0px)) 6px 4px}
+.top .tt{display:flex;align-items:center;gap:8px;font:600 20px/1.2 var(--fd);color:var(--tx);text-decoration:none;min-height:48px;white-space:nowrap}.jz{background:linear-gradient(90deg,#cdb260,#a08030 55%,#6a5318);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}:root[data-theme="dark"] .jz{background-image:linear-gradient(90deg,#f1e8cf,#cdb260)}
 .ver{font:600 12px/1 'Nunito',sans-serif;color:var(--mu);margin-left:3px}
 /* The logo turns slowly, as in the other Big apps */
 .top .logo{flex:none;animation:spin 18s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
@@ -94,15 +103,633 @@ table{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:15px}th,t
 #toast{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tst);color:#fff;border-radius:18px;padding:12px 16px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s}#toast.on{opacity:1;pointer-events:auto}
 #toast button{flex:none;width:auto;min-width:56px;background:none;color:#fff;text-decoration:underline;padding:0 6px;min-height:48px;margin:-8px 0}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--tx);padding:20px;max-width:min(420px,calc(100vw - 32px))}dialog::backdrop{background:rgba(20,15,0,.5)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:active,.btn:active{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:is(:active,.prs),.btn:is(:active,.prs){transform:none}}
 </style></head>
 <body>
 <header class="top"><span class="slot"><a id="back" class="ib" href="#" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a></span>
-<a class="tt" href="#"><svg class="logo" width="28" height="28" aria-hidden="true" viewBox="11 11 78 78"><clipPath id="a2-goldie-w"><circle cx="50" cy="50" r="38.5"/></clipPath><g clip-path="url(#a2-goldie-w)"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="36" fill="#fff" stroke="#a08030" stroke-width="5"/><path d="M53.7 46.3L63.3 23.11A30 30 0 0 1 76.89 36.7Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M55.23 50L78.42 40.39A30 30 0 0 1 78.42 59.61Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M53.7 53.7L76.89 63.3A30 30 0 0 1 63.3 76.89Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M50 55.23L59.61 78.42A30 30 0 0 1 40.39 78.42Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M46.3 53.7L36.7 76.89A30 30 0 0 1 23.11 63.3Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M44.77 50L21.58 59.61A30 30 0 0 1 21.58 40.39Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M46.3 46.3L23.11 36.7A30 30 0 0 1 36.7 23.11Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M50 44.77L40.39 21.58A30 30 0 0 1 59.61 21.58Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><circle cx="51" cy="47" r="8.5" fill="#a08030"/><path d="M26.5 60L41 46.5L52 57L71 36" fill="none" stroke="#a08030" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 35.5L71.5 35.5L71.5 50" fill="none" stroke="#a08030" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.5 60L41 46.5L52 57L71 36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 35.5L71.5 35.5L71.5 50" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span><span class="jz">Big Goldie</span> Stocks <span class="ver">v0.2.1</span></span></a>
-<a id="gear" class="ib" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></a></header>
+<a class="tt" href="#"><svg class="logo" width="28" height="28" aria-hidden="true" viewBox="11 11 78 78"><clipPath id="a2-goldie-w"><circle cx="50" cy="50" r="38.5"/></clipPath><g clip-path="url(#a2-goldie-w)"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="36" fill="#fff" stroke="#a08030" stroke-width="5"/><path d="M53.7 46.3L63.3 23.11A30 30 0 0 1 76.89 36.7Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M55.23 50L78.42 40.39A30 30 0 0 1 78.42 59.61Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M53.7 53.7L76.89 63.3A30 30 0 0 1 63.3 76.89Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M50 55.23L59.61 78.42A30 30 0 0 1 40.39 78.42Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M46.3 53.7L36.7 76.89A30 30 0 0 1 23.11 63.3Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M44.77 50L21.58 59.61A30 30 0 0 1 21.58 40.39Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M46.3 46.3L23.11 36.7A30 30 0 0 1 36.7 23.11Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><path d="M50 44.77L40.39 21.58A30 30 0 0 1 59.61 21.58Z" fill="#a08030" stroke="#a08030" stroke-width="2" stroke-linejoin="round"/><circle cx="51" cy="47" r="8.5" fill="#a08030"/><path d="M26.5 60L41 46.5L52 57L71 36" fill="none" stroke="#a08030" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 35.5L71.5 35.5L71.5 50" fill="none" stroke="#a08030" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M26.5 60L41 46.5L52 57L71 36" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M57 35.5L71.5 35.5L71.5 50" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span><span class="jz">Big Goldie</span> Stocks <span class="ver">v0.3.0</span></span></a>
+<a id="gear" class="ib" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></header>
 <main id="app" tabindex="-1"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dlg" aria-labelledby="dlgt"><h2 id="dlgt"></h2><p id="dlgp"></p><form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="ask" aria-labelledby="askt" aria-describedby="askp"><h2 id="askt"></h2><p id="askp"></p><form method="dialog"><button id="asky" value="yes"></button><button class="quiet" value="">Cancel</button></form></dialog>
+<script>/* Shows the start screen as it looked last time at once, before the app's code has loaded (saved by Guard.snap); the app's first draw replaces it */(function(){try{if(location.hash.length>1)return;var q=JSON.parse(localStorage.getItem('goldie-v1-snap')),d=document.documentElement,v=document.querySelector('.ver');if(q&&v&&q.v==v.textContent){if(q.t)d.dataset.theme=q.t;if(q.s)d.setAttribute('style',q.s);document.body.className=q.b||'';for(var i in q.h){var n=document.getElementById(i);if(n)n.innerHTML=q.h[i]}}}catch(e){}})()</script>
 <script src="guard.js"></script>
-<script src="goldie.js"></script>
+<script src="feedback.js"></script>
+<script src="sync.js"></script>
+<script>
+// Big Goldie Stocks, phase 1 (Research): one company goes from blank to five rated bars and a pasted Claude challenge.
+// Screens: the list, a company, one research step at a time, and Settings. The address after # says which one is open,
+// so the phone's Back button works.
+const VER = document.querySelector('.ver').textContent.slice(1);
+Guard.version = VER;
+
+// ---- Fixed lists ----
+const STAGES = ['Idea', 'Researching', 'Waiting', 'Owned', 'Sold', 'Passed'];
+const RATINGS = ['Strong', 'OK', 'Weak', 'Not rated'];
+const BARS = {
+  business: { name: 'Business', ask: 'Is it a good business that will still be here in ten years?', hints: ['What would stop a rival from taking its customers?', 'Did it still make money in bad years?'], figs: ['revenue', 'profit'] },
+  debt: { name: 'Debt', ask: 'Could it cope with its debt in a bad year?', hints: ['Strong means the debt is easy to carry.', 'Is the debt growing faster than the profit?'], figs: ['debt', 'profit', 'equity'] },
+  dividend: { name: 'Dividend safety', ask: 'How likely is it to keep paying, even in a bad year?', hints: ['If it pays no dividend, choose Not rated and say so in the reason.'], figs: ['dps', 'eps'] },
+  price: { name: 'Price', ask: 'Is today’s price fair for what you get?', hints: ['Strong means the price looks good to you.', 'What would have to go right for this price to make sense?'], figs: ['eps'] },
+  risks: { name: 'Risks', note: 'Strong means low risk', ask: 'What could go badly wrong?', hints: ['Strong means low risk. Weak means high risk.', 'Think about rules, lawsuits, one big customer, or a product people stop wanting.'], figs: [] }
+};
+// Money is kept in whole cents, per-share values in hundredths of a cent, so nothing is ever a rounded decimal
+const FIGS = {
+  revenue: { name: 'Revenue', term: 'revenue' },
+  profit: { name: 'Profit', term: 'profit' },
+  eps: { name: 'Earnings per share', term: 'eps', share: 1 },
+  dps: { name: 'Dividends per share', term: 'dps', share: 1 },
+  opcash: { name: 'Cash from operations', term: 'opcash' },
+  capex: { name: 'Spending on buildings and equipment', term: 'capex' },
+  divpaid: { name: 'Dividends paid in total', term: 'dps' },
+  debt: { name: 'Long-term debt', term: 'debt' },
+  equity: { name: 'Shareholders’ equity', term: 'equity' }
+};
+const TERMS = {
+  revenue: ['Revenue', 'All the money customers paid the company, before any costs come out.'],
+  profit: ['Profit', 'What is left of revenue after every cost, including tax. Also called net income.'],
+  eps: ['Earnings per share', 'The year’s profit divided by the number of shares, so it is the profit behind one share.'],
+  dps: ['Dividend', 'Cash the company pays its owners, so much for each share they hold.'],
+  opcash: ['Cash from operations', 'The actual cash the everyday business brought in, which can differ a lot from profit. For a bank it swings wildly and says little.'],
+  capex: ['Spending on buildings and equipment', 'Cash spent on things that last for years, such as factories, trucks and computers.'],
+  debt: ['Long-term debt', 'Borrowed money that is not due back within a year.'],
+  equity: ['Shareholders’ equity', 'What would be left for the owners if everything were sold for its value on the books and every bill were paid.'],
+  payout: ['Payout ratio', 'The share of earnings paid out as dividends; near or over 100% means there is little room left if profit falls.'],
+  freecash: ['Free cash', 'Cash from operations minus spending on buildings and equipment: what is truly left to pay dividends or debt.'],
+  thesis: ['What would prove me wrong', 'A fact you could check later that would make you change your mind.']
+};
+const DIVQ = [
+  ['earn', 'What share of earnings is paid out?'],
+  ['cash', 'What share of free cash is paid out?'],
+  ['debt', 'Could debt get in the way of the dividend?'],
+  ['cut', 'Did it cut the dividend in 2008 or 2020?']
+];
+const STEPS = [
+  { id: 'how', name: 'How it makes money' },
+  { id: 'nums', name: 'Five years of numbers' },
+  ...Object.keys(BARS).map(k => ({ id: k, name: BARS[k].name, bar: k })),
+  { id: 'wrong', name: 'What would prove me wrong' },
+  { id: 'claude', name: 'Claude’s challenge' }
+];
+
+// The same four choices as the other Big apps
+const THEMES = [['system', 'Auto'], ['daynight', 'Day/Night'], ['light', 'Light'], ['dark', 'Dark']];
+
+// ---- Small helpers ----
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const day = t => new Date(t).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+// A plain date such as 2025-12-31, read as that day everywhere
+const dayOf = d => day(d + 'T12:00:00');
+const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d + 'T12:00:00'));
+const icon = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = { back: icon('<path d="M15 5l-7 7 7 7"/>'), go: icon('<path d="M9 5l7 7-7 7"/>'), check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), lock: icon('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') };
+// A word the person can tap for a one-sentence meaning
+const term = (k, label) => `<button class="term" data-a="term" data-k="${k}">${esc(label || TERMS[k][0])}<span class="vh">, what is this?</span></button>`;
+
+// Writes an amount in words a screen reader says properly ("$4.2 billion"), from whole cents or per-share units
+function money(v, fig) {
+  const neg = v < 0 ? '-' : ''; v = Math.abs(v);
+  if (FIGS[fig].share) { const s = (v / 10000).toFixed(4).replace(/0{1,2}$/, ''); return neg + '$' + s; }
+  const d = v / 100;
+  for (const [n, w] of [[1e12, ' trillion'], [1e9, ' billion'], [1e6, ' million']]) if (d >= n * .9995) { const x = d / n; return neg + '$' + (x >= 100 ? x.toFixed(0) : x.toFixed(x >= 10 ? 1 : 2).replace(/\.?0+$/, '')) + w; }
+  return neg + '$' + Math.round(d).toLocaleString('en-US');
+}
+
+// ---- Saved data: one key, a data version, and a migration per version (never a refusal) ----
+const KEY = 'goldie-v1';
+const MIGRATIONS = [
+  d => { d.companies = d.companies || []; }
+];
+let S, fresh = false;
+
+// Gives a company every field the screens read, in the right shape, whatever a file held
+function shape(c) {
+  const list = x => Array.isArray(x) ? x.filter(i => i && typeof i === 'object') : [], text = x => typeof x === 'string' ? x : '', obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const bars = obj(c.bars), div = obj(c.div), ch = obj(c.challenge);
+  const o = {
+    ...c, id: text(c.id) || newId(), at: +c.at || Date.now(), name: text(c.name) || 'Unnamed company', tk: text(c.tk), cik: +c.cik || 0,
+    stage: STAGES.includes(c.stage) ? c.stage : 'Idea', stages: list(c.stages), how: text(c.how), wrong: text(c.wrong), div: {}, bars: {},
+    nums: list(c.nums).filter(n => Object.hasOwn(FIGS, n.fig) && isDay(n.end) && Number.isSafeInteger(n.val)),
+    challenge: { ...ch, code: /^[A-Z0-9]{6}$/.test(ch.code) ? ch.code : makeCode(), draft: text(ch.draft), log: list(ch.log) }
+  };
+  for (const [k] of DIVQ) o.div[k] = text(div[k]);
+  for (const k in BARS) { const b = obj(bars[k]); o.bars[k] = { r: RATINGS.includes(b.r) ? b.r : '', why: text(b.why), log: list(b.log).filter(l => RATINGS.includes(l.r)) }; }
+  return o;
+}
+// Turns any saved or backed-up data into the current format; null when it is not this app's data
+function upgrade(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d) || (d.companies !== undefined && !Array.isArray(d.companies)) || !(d.v || d.companies)) return null;
+  for (let v = +d.v || 0; v < MIGRATIONS.length; v++) MIGRATIONS[v](d);
+  d.v = Math.max(+d.v || 0, MIGRATIONS.length);
+  d.companies = d.companies.filter(c => c && typeof c === 'object').map(shape);
+  d.set = d.set && typeof d.set === 'object' ? d.set : {};
+  if (!THEMES.some(([v]) => v === d.set.theme)) d.set.theme = 'system';
+  return d;
+}
+const seed = () => ({ v: MIGRATIONS.length, set: { theme: 'system' }, companies: [example()] });
+// Loads saved data. Data that can't be read is kept under another key, never thrown away.
+function load() {
+  const raw = localStorage.getItem(KEY);
+  fresh = !raw; S = null;
+  if (raw) {
+    try { S = upgrade(JSON.parse(raw)); } catch (e) {}
+    if (!S) { const k = KEY + '-unreadable-' + Date.now(); Guard.save(k, raw); Guard.note('saved data could not be read; kept as ' + k); }
+  }
+  if (!S) S = seed();
+  else if (JSON.stringify(S) !== raw) Guard.save(KEY, JSON.stringify(S));
+  seen = localStorage.getItem(KEY);
+}
+let kept = false, told = false, timer = 0, seen = null;   // seen: the saved text this window last wrote or read
+// Saves everything now, and says so when the browser refuses
+function save() {
+  clearTimeout(timer); timer = 0;
+  const t = JSON.stringify(S);
+  if (Guard.save(KEY, t)) { told = false; seen = t; if (!kept) { kept = true; Guard.keep(); } CloudSync.saved(t); }
+  else if (!told) { told = true; toast('Could not save on this device. Download a backup in Settings.'); }
+}
+// Typing saves by itself, a moment after the last key
+const soon = () => { clearTimeout(timer); timer = setTimeout(save, 300); };
+const flush = () => { if (timer) save(); };
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+// The app open twice (the installed app and a browser tab): show what the other one saved, so neither writes over the other
+function outside() {
+  const t = localStorage.getItem(KEY); if (t === null || t === seen) return;
+  clearTimeout(timer); timer = 0; load(); theme(); R(); CloudSync.saved(seen);
+}
+addEventListener('storage', e => { if (e.key === KEY) outside(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) outside(); });
+
+const live = () => S.companies.filter(c => !c.deleted);
+const find = id => live().find(c => c.id === id);
+const touch = c => { c.at = Date.now(); };
+// Six letters and digits that tie a pasted answer to its company. No 0, O, 1 or I, which look alike.
+function makeCode() { return Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''); }
+const blank = (name, tk, cik) => shape({ name, tk, cik, stage: 'Researching', stages: [{ t: Date.now(), s: 'Researching' }] });
+
+// The made-up company that shows what a finished page looks like
+function example() {
+  const c = blank('Golden Biscuit Company', 'MADE-UP', 0), t = Date.now(), y = new Date().getFullYear() - 1;
+  c.example = true;
+  c.how = 'It bakes dog biscuits and sells them to pet shops and supermarkets. People buy a new box every few weeks, so the money keeps coming in.';
+  const rows = { revenue: [410, 432, 455, 449, 481], profit: [41, 45, 48, 39, 50], eps: [2.05, 2.25, 2.4, 1.95, 2.5], dps: [.9, .96, 1.02, 1.06, 1.1], opcash: [55, 58, 61, 52, 66], capex: [18, 17, 21, 24, 20], divpaid: [18, 19.2, 20.4, 21.2, 22], debt: [120, 115, 110, 118, 105], equity: [260, 286, 314, 332, 360] };
+  for (const f in rows) rows[f].forEach((v, i) => c.nums.push({ id: newId(), fig: f, end: `${y - 4 + i}-12-31`, val: Math.round(v * (FIGS[f].share ? 1e4 : 1e8)), src: 'Made up for the example', t }));
+  Object.assign(c.div, { earn: '44%. That leaves plenty of room if profit falls.', cash: '48% of free cash, about the same.', debt: 'No. Debt has gone down over five years.', cut: 'It froze the dividend in 2020 but did not cut it.' });
+  const b = { business: ['Strong', 'Dogs eat every day. Sales only fell once in five years.'], debt: ['Strong', 'Debt is about two years of profit and shrinking.'], dividend: ['Strong', 'Less than half of earnings goes out, and it never cut.'], price: ['OK', 'Fair, not cheap. I would be happier paying 10% less.'], risks: ['Weak', 'One supermarket chain buys a third of the biscuits.'] };
+  for (const k in b) c.bars[k] = { r: b[k][0], why: b[k][1], log: [{ t, r: b[k][0], why: b[k][1] }] };
+  c.wrong = 'The big supermarket chain stops stocking the biscuits, or profit falls two years in a row.';
+  c.challenge.log = [{ id: newId(), t, text: 'This answer is made up for the example.\n\nThe strongest case against buying: a customer that buys a third of everything can demand lower prices every year. You rated the business Strong and the risks Weak, but they are the same fact seen from two sides.' }];
+  return c;
+}
+
+// ---- What a company's page works out ----
+// A bar counts as rated when its last saved rating has a reason
+const rated = (c, k) => { const l = c.bars[k].log.at(-1); return l && l.why.trim() ? l : null; };
+const allRated = c => Object.keys(BARS).every(k => rated(c, k));
+function done(c, id) {
+  if (id === 'how' || id === 'wrong') return !!c[id].trim();
+  if (id === 'nums') return c.nums.length > 0;
+  if (id === 'claude') return c.challenge.log.length > 0;
+  return !!rated(c, id);
+}
+// One figure's yearly numbers, oldest first
+const series = (c, fig) => c.nums.filter(n => n.fig === fig).sort((a, b) => a.end < b.end ? -1 : 1);
+
+// The trend in one sentence
+function trend(c, fig) {
+  const s = series(c, fig), name = FIGS[fig].name;
+  if (s.length < 2) return '';
+  const a = s[0], b = s.at(-1), A = money(a.val, fig), B = money(b.val, fig), yrs = Math.max(1, Math.round((Date.parse(b.end) - Date.parse(a.end)) / 31557600000));
+  let falls = 0; for (let i = 1; i < s.length; i++) if (s[i].val < s[i - 1].val) falls++;
+  const verb = b.val > a.val ? 'went up' : b.val < a.val ? 'went down' : 'ended where it started';
+  const pct = a.val > 0 && b.val >= 0 && a.val !== b.val ? `, ${b.val > a.val ? 'up' : 'down'} ${Math.round(Math.abs(b.val - a.val) / a.val * 100)}%` : '';
+  const steps = s.length - 1;
+  const dips = b.val === a.val && !falls ? '' : !falls ? ' It never fell from one number to the next.' : falls === steps ? (steps > 1 ? ' It fell every time.' : '') : ` It fell ${falls === 1 ? 'once' : falls + ' times'} along the way.`;
+  return `${name} ${verb}: ${A} to ${B} over ${yrs} ${yrs === 1 ? 'year' : 'years'}${pct}.${dips}`;
+}
+// The newest year that has every figure asked for: { end, fig: value } or null
+function newest(c, figs) {
+  const ends = series(c, figs[0]).map(n => n.end).reverse();
+  for (const end of ends) { const o = { end }; if (figs.every(f => { const n = c.nums.find(n => n.fig === f && n.end === end); if (n) o[f] = n.val; return n; })) return o; }
+  return null;
+}
+// What the saved numbers say about a dividend question, with the sum shown
+function divHint(c, k) {
+  if (k === 'earn') {
+    const n = newest(c, ['dps', 'eps']); if (!n) return 'Needs earnings per share and dividends per share for the same year.';
+    if (n.eps <= 0) return `It made no profit in the year to ${dayOf(n.end)}, so any dividend came from somewhere else.`;
+    return `Your numbers say ${Math.round(n.dps / n.eps * 100)}% (${money(n.dps, 'dps')} of ${money(n.eps, 'eps')} a share, year to ${dayOf(n.end)}).`;
+  }
+  if (k === 'cash') {
+    const n = newest(c, ['divpaid', 'opcash', 'capex']); if (!n) return 'Needs cash from operations, spending on equipment and total dividends for the same year. Banks and property companies often have no such figure.';
+    const free = n.opcash - n.capex;
+    if (free <= 0) return `There was no free cash in the year to ${dayOf(n.end)}, so any dividend came from savings or borrowing.`;
+    return `Your numbers say ${Math.round(n.divpaid / free * 100)}% (${money(n.divpaid, 'divpaid')} of ${money(free, 'opcash')}, year to ${dayOf(n.end)}).`;
+  }
+  if (k === 'debt') return trend(c, 'debt') || 'Needs long-term debt for two or more years.';
+  return 'The five years here do not reach back to 2008. Look for its dividend history on the company’s investor page.';
+}
+
+// The question for Claude. Only this page's own fields go in; there is no place for holdings or amounts owned.
+function prompt(c) {
+  const L = ['I am researching a company as a long-term holding (five years or more) and I have already rated it myself. Give me the strongest honest case AGAINST buying it.', ''];
+  L.push(`Start your answer with this line exactly: Check code ${c.challenge.code}`, '');
+  L.push('Then:', '1. The three strongest reasons not to buy, most serious first.', '2. Which of my ratings looks weakest, and what I may have missed.', '3. Two or three things I should look up myself, and where to find them.', '');
+  L.push('Do not give an overall score or tell me to buy or not buy. If you use a figure that is not below, say where it comes from and that I should check it. Use plain words and keep it under 400 words.', '');
+  L.push(`COMPANY: ${c.name}${c.tk ? ' (' + c.tk + ')' : ''}`, '', 'HOW IT MAKES MONEY, IN MY WORDS', c.how.trim() || '(not written yet)', '', 'MY RATINGS');
+  for (const k in BARS) { const l = rated(c, k); L.push(`${BARS[k].name}${BARS[k].note ? ' (' + BARS[k].note.toLowerCase() + ')' : ''}: ${l ? l.r + '. ' + l.why.trim() : 'Not rated'}`); }
+  const q = DIVQ.filter(([k]) => c.div[k].trim());
+  if (q.length) { L.push('', 'DIVIDEND QUESTIONS'); q.forEach(([k, t]) => L.push(`${t} ${c.div[k].trim()}`)); }
+  const figs = Object.keys(FIGS).filter(f => series(c, f).length);
+  if (figs.length) { L.push('', 'NUMBERS I CONFIRMED (by fiscal year end)'); figs.forEach(f => L.push(`${FIGS[f].name}: ${series(c, f).map(n => n.end.slice(0, 7) + ' ' + money(n.val, f)).join(', ')}`)); }
+  if (c.wrong.trim()) L.push('', 'WHAT WOULD PROVE ME WRONG', c.wrong.trim());
+  return L.join('\n');
+}
+// Says what is wrong with a pasted answer, or '' when its code matches this company
+function pasteProblem(c, text) {
+  const up = text.toUpperCase();
+  if (up.includes(c.challenge.code)) return '';
+  const other = live().find(o => o !== c && up.includes(o.challenge.code));
+  return other ? `This looks like the answer for ${other.name}, not ${c.name}.` : `This answer doesn’t have ${c.name}’s check code, so it may be for another company, or only part of it was copied.`;
+}
+
+// ---- Screens ----
+let pending = {}, busy = null, mismatch = '';   // numbers waiting to be confirmed, a fetch in progress, a paste warning
+const route = () => { const [a, id, step] = location.hash.slice(1).split('/'); return { a, c: a === 'c' ? find(id) : null, step: STEPS.find(s => s.id === step) }; };
+const go = h => { flush(); if (location.hash.slice(1) === h) R(); else location.hash = h; };
+
+// Five bars, each with its word; the length only repeats the word
+function barsView(c, link) {
+  return `<ul class="bars">${Object.keys(BARS).map(k => {
+    const l = rated(c, k), r = l ? l.r : 'Not rated', w = { Strong: 100, OK: 62, Weak: 28, 'Not rated': 0 }[r];
+    const inner = `<span class="bn">${BARS[k].name}${BARS[k].note ? `<small>${BARS[k].note}</small>` : ''}</span><span class="bt${w ? '' : ' none'}"><i style="width:${w}%"></i></span><b>${r}</b>`;
+    return `<li>${link ? `<a href="#c/${esc(c.id)}/${k}">${inner}</a>` : inner}</li>`;
+  }).join('')}</ul>`;
+}
+const tag = c => c.example ? '<span class="tag">Made-up example</span>' : '';
+
+function homeView() {
+  const l = live(), mine = l.filter(c => !c.example);
+  const card = c => { const n = STEPS.filter(s => done(c, s.id)).length; return `<a class="card co" href="#c/${esc(c.id)}"><span class="coh"><span><b class="con">${esc(c.name)}</b><span class="mu">${esc(c.tk)}</span></span>${I.go}</span>${tag(c)}${barsView(c)}<span class="mu">${n} of ${STEPS.length} steps done</span></a>`; };
+  let h = '';
+  if (!mine.length) h += `<section class="card intro"><h2>Research your first company</h2><p>Write down what you think before anyone tells you what to think. Later, find out if you were right.</p><a class="btn" href="#add">Add a company</a>${l.length ? '<p class="mu">Or open the made-up example below to see a finished page.</p>' : ''}</section>`;
+  else h += '<a class="btn" href="#add">Add a company</a>';
+  for (const s of ['Researching', 'Idea', 'Waiting', 'Owned', 'Passed', 'Sold']) { const g = mine.filter(c => c.stage === s); if (g.length) h += `<h2 class="grp">${s} <span class="mu">${g.length}</span></h2>${g.sort((a, b) => b.at - a.at).map(card).join('')}`; }
+  const ex = l.filter(c => c.example);
+  if (ex.length) h += `<h2 class="grp">Example</h2>${ex.map(card).join('')}<button class="g" data-a="clearex">Clear the example</button>`;
+  return h;
+}
+
+function addView() {
+  return `<form class="card" id="addForm"><h2>Add a company</h2>
+    <label class="lbl">Company name<input id="aname" type="text" autocomplete="off" maxlength="80"></label>
+    <label class="lbl">Ticker<input id="atk" type="text" autocomplete="off" autocapitalize="characters" maxlength="10" aria-describedby="tkh"></label><p class="mu" id="tkh">The short letters it trades under, such as KO. You can leave this empty.</p>
+    <label class="lbl">SEC company number<input id="acik" type="text" inputmode="numeric" autocomplete="off" maxlength="14" aria-describedby="cikh"></label><p class="mu" id="cikh">Needed only to fetch its numbers; you can add it later. With this filled in, the name and ticker can stay empty. <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">Search for it at the SEC</a>, where it is called the CIK.</p>
+    <p class="warnline" id="aerr" role="alert"></p><button type="submit" id="abtn">Add company</button></form>`;
+}
+
+function companyView(c) {
+  const next = STEPS.find(s => !done(c, s.id)), n = STEPS.filter(s => done(c, s.id)).length;
+  return `<section class="card"><div class="coh"><div><h2 class="con">${esc(c.name)}</h2><span class="mu">${esc(c.tk)}</span></div>${tag(c)}</div>
+    <label class="lbl">Stage<select id="stage">${STAGES.map(s => `<option${s === c.stage ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+    ${barsView(c, true)}</section>
+    ${next ? `<a class="btn big" href="#c/${esc(c.id)}/${next.id}"><span><small>${n ? 'Next' : 'Start here'}</small>${esc(next.name)}</span>${I.go}</a>` : ''}
+    <section class="card"><h2>${n} of ${STEPS.length} done</h2><ol class="steps">${STEPS.map((s, i) => {
+      const d = done(c, s.id), lock = s.id === 'claude' && !d && !allRated(c);
+      return `<li><a href="#c/${esc(c.id)}/${s.id}"><span class="dot${d ? ' on' : ''}">${d ? I.check : lock ? I.lock : i + 1}</span><span>${esc(s.name)}<span class="vh">, ${d ? 'done' : lock ? 'opens after the five ratings' : 'not done'}</span></span></a></li>`; }).join('')}</ol></section>
+    ${c.stages.length > 1 ? `<details class="card"><summary>Stage history</summary><ul class="hist">${c.stages.slice().reverse().map(s => `<li><b>${esc(s.s)}</b> <span class="mu">${day(s.t)}</span></li>`).join('')}</ul></details>` : ''}
+    <button class="x" data-a="delco">Delete this company</button>`;
+}
+
+// A big writing box that saves by itself
+const area = (id, label, val, ph, rows = 5) => `<label class="lbl" for="${id}">${label}</label><textarea id="${id}" rows="${rows}" placeholder="${esc(ph)}">${esc(val)}</textarea>`;
+
+// The saved numbers of one figure: its trend in words, then a table with every source
+function figView(c, f, open) {
+  const s = series(c, f); if (!s.length) return '';
+  return `<details class="fig"${open ? ' open' : ''}><summary><b>${FIGS[f].name}</b><span>${trend(c, f) || money(s[0].val, f) + ' in the year to ' + dayOf(s[0].end) + '.'}</span></summary>
+    <p>${term(FIGS[f].term, 'What does this mean?')}</p><table><thead><tr><th scope="col">Year to</th><th scope="col">Amount</th><th scope="col">Source</th><th scope="col"><span class="vh">Remove</span></th></tr></thead><tbody>${s.map(n => `<tr><th scope="row">${dayOf(n.end)}</th><td>${money(n.val, f)}</td><td>${srcView(n)}</td><td><button class="x" data-a="delnum" data-id="${esc(n.id)}" aria-label="Remove ${FIGS[f].name} for the year to ${dayOf(n.end)}">Remove</button></td></tr>`).join('')}</tbody></table></details>`;
+}
+// Where a number came from and when. Only links to the SEC are ever made clickable.
+function srcView(n) {
+  const link = typeof n.url === 'string' && n.url.startsWith('https://www.sec.gov/') ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.src)}</a>` : esc(n.src);
+  return `${link}<small>${n.filed && isDay(n.filed) ? 'filed ' + dayOf(n.filed) : 'added ' + day(n.t)}</small>`;
+}
+
+function numsView(c) {
+  const p = pending[c.id], todo = p ? Object.keys(FIGS).filter(f => p.figs[f]) : [], f = todo[0];
+  let h = '';
+  if (busy === c.id) h += `<section class="card" aria-live="polite"><h3>Asking the SEC</h3><p id="busyline">Starting.</p></section>`;
+  else if (f) {
+    const rows = p.figs[f], split = FIGS[f].share && rows.some(r => r.was !== undefined && Math.abs(r.was / r.val) > 1.4);
+    h += `<section class="card confirm"><span class="sec">${todo.length} ${todo.length === 1 ? 'figure' : 'figures'} left to check</span><h3 tabindex="-1" id="confh">${FIGS[f].name}</h3><p>${term(FIGS[f].term, 'What does this mean?')}</p>
+      <p>Do these look right? Untick any you don’t want.</p><ul class="picks">${rows.map((r, i) => `<li><label><input type="checkbox" data-pick="${i}"${r.off ? '' : ' checked'}><span><b>${money(r.val, f)}</b><span class="mu">Year to ${dayOf(r.end)}${r.old !== undefined ? '. Replaces ' + money(r.old, f) : ''}</span></span></label><a href="${esc(r.url)}" target="_blank" rel="noopener">See filing<span class="vh"> for the year to ${dayOf(r.end)}</span></a></li>`).join('')}</ul>
+      ${new Set(rows.map(r => r.tag)).size > 1 ? '<p class="warnline">The company changed how it labels this figure during these years, so older and newer numbers may not count quite the same things.</p>' : ''}
+      ${split ? '<p class="warnline">A later report changed these a lot, usually because of a stock split. Check that the older years use the same kind of share.</p>' : ''}
+      <button data-a="savefig" data-f="${f}">Save the ticked numbers</button><button class="g" data-a="skipfig" data-f="${f}">Skip this figure</button></section>`;
+  } else {
+    h += `<section class="card"><h3>Get them from the SEC</h3>${c.example ? '<p class="mu">The example is made up, so the SEC has nothing on it.</p>' : `<p class="mu">Fetches the last five yearly reports. You check every figure before it is saved.</p>${c.cik ? '' : `<label class="lbl">SEC company number<input id="ncik" type="text" inputmode="numeric" autocomplete="off" maxlength="14"></label><p class="mu"><a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">Search for it at the SEC</a>, where it is called the CIK.</p>`}<p class="warnline" id="nerr" role="alert">${esc(p && p.error || '')}</p><button data-a="fetch">Fetch five years</button>`}</section>`;
+  }
+  const have = Object.keys(FIGS).filter(k => series(c, k).length);
+  if (have.length) h += `<section class="card"><h3>Saved numbers</h3>${have.map(k => figView(c, k)).join('')}</section>`;
+  h += `<details class="card" id="typed"><summary>Type a number in</summary><form id="numForm"><label class="lbl">Figure<select id="nf">${Object.keys(FIGS).map(k => `<option value="${k}">${FIGS[k].name}</option>`).join('')}</select></label>
+    <label class="lbl">Last day of its fiscal year<input id="nd" type="date" required></label><div class="two"><label class="lbl">Amount in dollars<input id="nv" type="text" inputmode="text" autocomplete="off" required placeholder="-1.25"></label><label class="lbl">Counted in<select id="nu"><option value="1">Dollars</option><option value="1000">Thousands</option><option value="1000000" selected>Millions</option><option value="1000000000">Billions</option></select></label></div>
+    <label class="lbl">Where did you read it?<input id="ns" type="text" autocomplete="off" required maxlength="120" placeholder="2025 annual report, page 41"></label><p class="warnline" id="tyerr" role="alert"></p><button type="submit">Save number</button></form></details>`;
+  return h;
+}
+
+function barStep(c, k) {
+  const B = BARS[k], b = c.bars[k], last = b.log.at(-1), old = b.log.slice(0, -1).reverse(), figs = B.figs.map(f => figView(c, f)).join('');
+  const same = last && last.r === b.r && last.why === b.why.trim();
+  return `${k === 'dividend' ? `<section class="card"><h3>Four questions first</h3>${DIVQ.map(([q, t]) => `<div class="q"><label class="lbl" for="dq-${q}">${t}</label><p class="mu">${esc(divHint(c, q))}</p><textarea id="dq-${q}" data-div="${q}" rows="2">${esc(c.div[q])}</textarea></div>`).join('')}<p>${term('payout')} ${term('freecash')}</p></section>` : ''}
+    <section class="card"><h3>${B.ask}</h3><ul class="tips">${B.hints.map(t => `<li>${t}</li>`).join('')}</ul>${figs ? `<div class="figs">${figs}</div>` : B.figs.length ? `<p class="mu">Numbers you save in step 2 show up here.</p>` : ''}</section>
+    <section class="card"><h3>Your rating</h3><div class="rate" role="radiogroup" aria-label="${B.name} rating">${RATINGS.map(r => `<label><input type="radio" name="rate" value="${r}"${b.r === r ? ' checked' : ''}><span>${r}</span></label>`).join('')}</div>
+    ${area('why', 'Because', b.why, 'Say it so a golden retriever would understand.', 4)}
+    <p class="mu" id="ratemsg" role="status">${same ? `Saved ${day(last.t)}.` : last ? 'You changed this since it was last saved.' : 'Your draft is kept. Save the rating to count it.'}</p><button data-a="saverate" data-k="${k}">Save rating</button></section>
+    ${old.length ? `<details class="card"><summary>Earlier ratings (${old.length})</summary><ul class="hist">${old.map(l => `<li><b>${esc(l.r)}</b> <span class="mu">${day(l.t)}</span><p>${esc(l.why)}</p></li>`).join('')}</ul></details>` : ''}`;
+}
+
+function claudeStep(c) {
+  const ch = c.challenge, log = ch.log.slice().reverse().map(l => `<article class="card ans"><span class="sec">Claude’s answer, ${day(l.t)}</span>${l.forced ? '<p class="warnline">Saved without a matching check code.</p>' : ''}<div class="pre">${esc(l.text)}</div><button class="x" data-a="delans" data-id="${esc(l.id)}">Delete this answer</button></article>`).join('');
+  if (!allRated(c)) {
+    const left = Object.keys(BARS).filter(k => !rated(c, k));
+    return `<section class="card"><h3>You go first</h3><p>This opens once all five ratings are saved with a reason. Still to do:</p><ul class="todo">${left.map(k => `<li><a href="#c/${esc(c.id)}/${k}">${BARS[k].name}</a></li>`).join('')}</ul></section>${log}`;
+  }
+  const mine = `<div class="mine">${barsView(c)}</div>`;
+  return `<section class="card"><h3>1. Copy the question</h3><p>It asks Claude for the strongest case against buying, using what you wrote.</p><p class="mu">It contains everything you wrote on this page. If you mentioned how much you own, take that out first.</p><button data-a="copy">Copy the question</button><details><summary>Read it first</summary><textarea id="ptext" rows="12" readonly aria-label="The question for Claude">${esc(prompt(c))}</textarea></details></section>
+    <section class="card"><h3>2. Ask Claude</h3><p>Paste it into a new chat, then copy the whole answer.</p><a class="btn quiet" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></section>
+    <section class="card"><h3>3. Paste the answer</h3>${area('ans', 'Claude’s answer', ch.draft, 'Paste it here', 6)}
+    ${mismatch ? `<div class="warnbox" role="alert"><p>${esc(mismatch)}</p><button class="quiet" data-a="saveans" data-force="1">Save it here anyway</button></div>` : ''}<button data-a="saveans">Save the answer</button><p class="mu">It never changes your ratings. That is up to you.</p></section>
+    ${log ? `<section class="card"><h3>Your side</h3>${mine}${Object.keys(BARS).map(k => { const l = rated(c, k); return `<p><b>${BARS[k].name}: ${l.r}.</b> ${esc(l.why)}</p>`; }).join('')}</section>${log}` : ''}`;
+}
+
+function stepView(c, s) {
+  const i = STEPS.indexOf(s), prev = STEPS[i - 1], next = STEPS[i + 1];
+  let h;
+  if (s.id === 'how') h = `<section class="card">${area('how', 'In your own words', c.how, 'Who pays it, for what, and why do they come back?', 7)}<p class="mu">Saves as you type. If you can’t explain it to a golden retriever, don’t own it.</p></section>`;
+  else if (s.id === 'nums') h = numsView(c);
+  else if (s.id === 'wrong') h = `<section class="card">${area('wrong', 'I would change my mind if', c.wrong, 'Profit falls two years in a row.', 6)}<p class="mu">Saves as you type. Pick something you can check later.</p></section>`;
+  else if (s.id === 'claude') h = claudeStep(c);
+  else h = barStep(c, s.bar);
+  return `<div class="sh"><span class="sec">Step ${i + 1} of ${STEPS.length}, ${esc(c.name)}</span><h2 tabindex="-1" id="steph">${esc(s.name)}</h2></div>${h}
+    <nav class="pn" aria-label="Steps">${prev ? `<a class="btn quiet" href="#c/${esc(c.id)}/${prev.id}">Back</a>` : `<a class="btn quiet" href="#c/${esc(c.id)}">Overview</a>`}${next ? `<a class="btn" href="#c/${esc(c.id)}/${next.id}">Next: ${esc(next.name)}</a>` : `<a class="btn" href="#c/${esc(c.id)}">Finish</a>`}</nav>`;
+}
+
+function settingsView() {
+  return `<section class="card"><h2>Appearance</h2><div class="rate" role="radiogroup" aria-label="Appearance">${THEMES.map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${v === S.set.theme ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    <p class="mu">Auto follows this device. Day/Night is dark from 6 PM to 6 AM.</p>${Feedback.view('')}</section>
+    <div id="sync">${CloudSync.view()}</div>
+    <section class="card"><h2>Backup and restore</h2><p>Your research lives in this browser on this device. Save a copy now and then.</p><p><b>${S.set.lastBk ? 'Last backup: ' + day(S.set.lastBk) : 'No backup yet.'}</b></p><button data-a="share">Share a backup</button><button class="quiet" data-a="backup">Download a backup</button><label class="btn quiet file">Restore a backup<input type="file" id="imp" accept="application/json,.json"></label></section>
+    <section class="card"><h2>Example</h2>${live().some(c => c.example) ? '<button class="quiet" data-a="clearex">Clear the example</button>' : '<button class="quiet" data-a="addex">Bring back the example</button>'}</section>
+    <section class="card"><h2>Storage and problems</h2>${Guard.view()}<button class="g" data-a="clearlog">Clear the problem list</button></section>
+    <button class="x" data-a="erase">Erase all data</button>
+    <p class="mu foot">A research notebook, not financial advice. It never places trades.</p>`;
+}
+
+let shown = '';
+// Draws the current screen. Moving to another screen starts it at the top, with the reading position on its heading.
+function R() {
+  const r = route(), at = location.hash, moved = at !== shown;
+  if (r.a === 'c' && !r.c) { location.replace('#'); return; }
+  if (moved) mismatch = '';
+  const view = r.a === 'add' ? addView() : r.a === 'settings' ? settingsView() : r.c ? (r.step ? stepView(r.c, r.step) : companyView(r.c)) : homeView();
+  $('app').innerHTML = view;
+  const up = r.c && r.step ? '#c/' + r.c.id : r.a ? '#' : '';
+  $('back').hidden = !up; $('back').href = up || '#';
+  $('gear').classList.toggle('on', r.a === 'settings');
+  document.title = (r.c ? (r.step ? r.step.name + ', ' : '') + r.c.name + ' - ' : '') + 'Big Goldie';
+  // The first screen as it looks now, shown at once on the next open (guard.js)
+  Guard.snap(KEY, ['app'], () => !location.hash.slice(1));
+  if (moved) { const first = shown === ''; shown = at || '#'; scrollTo(0, 0); if (!first) ($('steph') || $('app')).focus({ preventScroll: true }); }
+}
+// Applies the look. Day/Night is dark from 6 PM to 6 AM; a timer switches it while the app is open.
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+const isNight = () => { const h = new Date().getHours(); return h >= 18 || h < 6; };
+let dayT = 0;
+function theme() {
+  const t = S.set.theme, dark = t === 'dark' || (t === 'system' && DARK.matches) || (t === 'daynight' && isNight());
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  clearTimeout(dayT);
+  if (t === 'daynight') { const n = new Date(), next = new Date(n), h = n.getHours(); next.setHours(h < 6 ? 6 : h < 18 ? 18 : 30, 0, 1, 0); dayT = setTimeout(theme, next - n); }
+}
+// Phones pause timers in the background, so check again on coming back
+document.addEventListener('visibilitychange', () => { if (!document.hidden) theme(); });
+// Asks a yes or no question in the app's own popup; gives true only for the first button
+function ask(title, text, yes, danger) {
+  const d = $('ask'); $('askt').textContent = title; $('askp').textContent = text; $('asky').textContent = yes; $('asky').classList.toggle('danger', !!danger);
+  d.returnValue = ''; d.showModal();
+  return new Promise(r => d.addEventListener('close', () => r(d.returnValue === 'yes'), { once: true }));
+}
+let toastT = 0, undo = null;
+// A short message at the bottom, with Undo when there is something to take back
+function toast(msg, back) {
+  Feedback.fromToast(msg); undo = back || null; $('toast').innerHTML = `<span>${esc(msg)}</span>${back ? '<button data-a="undo">Undo</button>' : ''}`;
+  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(hideToast, back ? 8000 : 4500);
+}
+function hideToast() { $('toast').classList.remove('on'); $('toast').innerHTML = ''; undo = null; }
+
+// ---- The SEC service ----
+// On this PC it runs beside the app (serve.mjs); the published app asks the copy on Cloudflare (service/functions/sec.js)
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), SEC = LOCAL ? './sec?' : 'https://big-goldie.pages.dev/sec?';
+async function sec(q) {
+  let r, d;
+  try { r = await fetch(SEC + new URLSearchParams(q), { signal: AbortSignal.timeout(30000) }); d = await r.json(); }
+  catch (e) { throw new Error(LOCAL ? 'Could not reach the number service. Check the connection and that Big Goldie’s small window is still open.' : 'Could not reach the number service. Check the connection, or type the numbers in instead.'); }
+  if (!r.ok) throw new Error(d.error || 'The number service had a problem.');
+  return d;
+}
+const cikOf = s => { const m = String(s).trim().match(/^(?:CIK)?\s*0*(\d{1,10})$/i); return m ? +m[1] : 0; };
+
+// Fetches all nine figures and lines them up to be checked. Numbers already saved with the same value are left out.
+async function fetchNums(c) {
+  if (busy) return toast('Still fetching. One moment.');
+  if (!c.cik) {
+    const n = cikOf($('ncik').value); if (!n) { $('nerr').textContent = 'Type the company number first. It is digits only.'; return; }
+    $('nerr').textContent = '';
+    try { const co = await sec({ cik: n }); if (!await ask('Is this the right company?', `The SEC says that number is ${co.name}. You are researching ${c.name}.`, 'Yes, use it')) return; c.cik = n; touch(c); save(); }
+    catch (e) { if ($('nerr')) $('nerr').textContent = e.message; return; }
+  }
+  busy = c.id; delete pending[c.id]; R();
+  const got = {}, figs = Object.keys(FIGS); let n = 0, error = '';
+  try {
+    for (const f of figs) {
+      if ($('busyline')) $('busyline').textContent = `Getting ${FIGS[f].name.toLowerCase()} (${++n} of ${figs.length}).`;
+      const d = await sec({ cik: c.cik, fig: f }), k = FIGS[f].share ? 1e4 : 100;
+      const rows = d.rows.map(r => ({ ...r, val: Math.round(r.val * k), ...(r.was === undefined ? {} : { was: Math.round(r.was * k) }) })).map(r => { const o = c.nums.find(x => x.fig === f && x.end === r.end); return o ? { ...r, old: o.val } : r; }).filter(r => r.old !== r.val);
+      if (rows.length) got[f] = rows;
+    }
+  } catch (e) { error = e.message; }
+  busy = null; pending[c.id] = { figs: got, error };
+  if (route().c === c && route().step?.id === 'nums') { R(); if ($('confh')) $('confh').focus(); }
+  if (error) toast(Object.keys(got).length ? 'Some figures could not be fetched: ' + error : error);
+  else if (!Object.keys(got).length) toast('Nothing new: you already have these numbers.');
+}
+
+// Reads a typed amount exactly, digit by digit, into the app's whole units; null when it is not a number
+function units(text, times, share) {
+  const m = text.replace(/[$,\s]/g, '').match(/^(-?)(\d*)(?:\.(\d*))?$/);
+  if (!m || !(m[2] || m[3])) return null;
+  const dec = (m[3] || '').slice(0, 12), n = BigInt(m[2] || '0') * 10n ** 12n + BigInt(dec.padEnd(12, '0') || '0'), all = n * BigInt(times) * (share ? 10000n : 100n);
+  const v = Number((all + 5n * 10n ** 11n) / 10n ** 12n) * (m[1] ? -1 : 1);
+  return Number.isSafeInteger(v) ? v : null;
+}
+
+// ---- Taps and typing ----
+// Removes a company, leaving a marker so a later sync can tell "deleted" from "not here yet"
+function remove(c, msg) { const at = c.at; c.deleted = true; touch(c); save(); toast(msg, () => { delete c.deleted; c.at = at; save(); R(); }); }
+
+const ACTIONS = {
+  undo() { const f = undo; hideToast(); if (f) f(); },
+  term(b) { const [n, t] = TERMS[b.dataset.k]; $('dlgt').textContent = n; $('dlgp').textContent = t; $('dlg').showModal(); },
+  clearex() { const ex = live().filter(c => c.example); ex.forEach(c => { c.deleted = true; touch(c); }); save(); R(); toast('Example cleared.', () => { ex.forEach(c => delete c.deleted); save(); R(); }); },
+  addex() { S.companies = S.companies.filter(c => !c.example); S.companies.push(example()); save(); R(); toast('The example is back on the first screen.'); },
+  clearlog() { Guard.clear(); R(); },
+  delco(b, c) { remove(c, `Deleted ${c.name}.`); go(''); },
+  fetch(b, c) { fetchNums(c); },
+  // Saves the ticked numbers of one fetched figure, each with its filing and date
+  savefig(b, c) {
+    const f = b.dataset.f, p = pending[c.id], was = c.nums.slice(), rows = p.figs[f].filter(r => !r.off);
+    for (const r of rows) { c.nums = c.nums.filter(n => !(n.fig === f && n.end === r.end)); c.nums.push({ id: newId(), fig: f, end: r.end, val: r.val, src: `SEC ${r.form}`, tag: r.tag, filed: r.filed, url: r.url, t: Date.now() }); }
+    delete p.figs[f]; touch(c); save(); R(); ($('confh') || $('steph')).focus({ preventScroll: true }); scrollTo(0, 0);
+    toast(rows.length ? `Saved ${rows.length} for ${FIGS[f].name.toLowerCase()}.` : 'Nothing was ticked, so nothing was saved.', rows.length ? () => { c.nums = was; touch(c); save(); R(); } : null);
+  },
+  skipfig(b, c) { delete pending[c.id].figs[b.dataset.f]; R(); ($('confh') || $('steph')).focus({ preventScroll: true }); scrollTo(0, 0); },
+  delnum(b, c) { const was = c.nums; c.nums = c.nums.filter(n => n.id !== b.dataset.id); touch(c); save(); R(); toast('Number removed.', () => { c.nums = was; touch(c); save(); R(); }); },
+  // Adds a dated rating to the record; the ones before it stay
+  saverate(b, c) {
+    const x = c.bars[b.dataset.k], why = x.why.trim(), last = x.log.at(-1);
+    if (!x.r) return toast('Pick a rating first.');
+    if (!why) { $('why').focus(); return toast('Say why first, even in one line.'); }
+    if (last && last.r === x.r && last.why === why) return toast('That is already saved.');
+    x.log.push({ t: Date.now(), r: x.r, why }); touch(c); save(); R();
+    toast(allRated(c) && !c.challenge.log.length ? 'Saved. All five are rated, so Claude’s challenge is open.' : last ? 'Saved. Your earlier rating is kept below.' : 'Rating saved.');
+  },
+  async copy(b, c) {
+    try { await navigator.clipboard.writeText(prompt(c)); toast('Copied. Paste it into a new Claude chat.'); }
+    catch (e) { const t = $('ptext'); t.closest('details').open = true; t.focus(); t.select(); toast('Could not copy by itself. The text is selected, so copy it from here.'); }
+  },
+  saveans(b, c) {
+    const ch = c.challenge, text = ch.draft.trim();
+    if (!text) { $('ans').focus(); return toast('Paste the answer first.'); }
+    if (!b.dataset.force) { mismatch = pasteProblem(c, text); if (mismatch) { R(); $('app').querySelector('.warnbox').scrollIntoView({ block: 'center' }); return; } }
+    ch.log.push({ id: newId(), t: Date.now(), text, ...(b.dataset.force ? { forced: true } : {}) }); ch.draft = ''; mismatch = ''; touch(c); save(); R(); toast('Answer saved beside your ratings.');
+  },
+  delans(b, c) { const was = c.challenge.log; c.challenge.log = was.filter(l => l.id !== b.dataset.id); touch(c); save(); R(); toast('Answer deleted.', () => { c.challenge.log = was; touch(c); save(); R(); }); },
+  backup() { markBk(); download(bkFile()); toast('Saved a backup to your downloads.'); },
+  // The phone's Share menu, so a backup can go straight to Drive or a message; a download where sharing files isn't possible
+  async share() {
+    const f = bkFile();
+    if (!navigator.canShare || !navigator.canShare({ files: [f] })) { ACTIONS.backup(); return toast('Sharing files isn’t possible here, so the backup was downloaded instead.'); }
+    try { await navigator.share({ files: [f], title: 'Big Goldie backup' }); markBk(); R(); } catch (e) { if (e.name !== 'AbortError') ACTIONS.backup(); }
+  },
+  async erase() {
+    if (!await ask('Erase everything?', 'Every company, rating and setting is erased from this device' + (CloudSync.signedIn() ? ' and from every device you sync with.' : '.'), 'Erase all data', true)) return;
+    const was = S; S = seed(); pending = {}; save(); theme(); go(''); toast('All data erased.', () => { S = was; save(); theme(); R(); });
+  }
+};
+// A backup is the whole saved text as a file, stamped with the day
+function bkFile() { flush(); return new File([JSON.stringify(S, null, 1)], `big-goldie-backup-${new Date().toLocaleDateString('sv-SE')}.json`, { type: 'application/json' }); }
+function markBk() { S.set.lastBk = Date.now(); save(); if (route().a === 'settings') R(); }
+function download(f) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACTIONS[b.dataset.a](b, route().c); });
+
+// Everything typed goes straight into the data and saves by itself
+document.addEventListener('input', e => {
+  const c = route().c, t = e.target, s = route().step; if (!c) return;
+  if (t.id === 'how' || t.id === 'wrong') c[t.id] = t.value;
+  else if (t.id === 'why') { c.bars[s.bar].why = t.value; $('ratemsg').textContent = 'Draft kept. Save the rating to count it.'; }
+  else if (t.dataset.div) c.div[t.dataset.div] = t.value;
+  else if (t.id === 'ans') c.challenge.draft = t.value;
+  else return;
+  touch(c); soon();
+});
+document.addEventListener('change', e => {
+  const t = e.target, { c, step } = route();
+  if (t.name === 'theme') { S.set.theme = t.value; save(); theme(); }
+  else if (t.name === 'rate' && c) { c.bars[step.bar].r = t.value; $('ratemsg').textContent = 'Draft kept. Save the rating to count it.'; touch(c); soon(); }
+  else if (t.id === 'stage' && c) { c.stage = t.value; c.stages.push({ t: Date.now(), s: t.value }); touch(c); save(); R(); $('stage').focus(); }
+  else if (t.id === 'nf') { $('nu').value = FIGS[t.value].share ? '1' : '1000000'; }
+  else if (t.dataset.pick && c) pending[c.id].figs[$('app').querySelector('[data-a=savefig]').dataset.f][t.dataset.pick].off = !t.checked;
+  else if (t.id === 'imp' && t.files[0]) restore(t);
+});
+// Replaces everything with a backup, after asking; a file that isn't one changes nothing
+async function restore(t) {
+  let d = null; try { d = JSON.parse(await t.files[0].text()); d = Array.isArray(d.companies) ? upgrade(d) : null; } catch (e) { d = null; }
+  t.value = '';
+  if (!d) return toast('That file is not a Big Goldie backup. Nothing was changed.');
+  const n = d.companies.filter(c => !c.deleted).length;
+  if (!await ask('Restore this backup?', `Everything here is replaced with the backup, which has ${n} ${n === 1 ? 'company' : 'companies'}.`, 'Restore')) return;
+  const was = S; S = d; pending = {}; save(); theme(); R(); toast('Backup restored.', () => { S = was; save(); theme(); R(); });
+}
+document.addEventListener('submit', async e => {
+  if (!['numForm', 'addForm'].includes(e.target.id)) return;
+  e.preventDefault();
+  if (e.target.id === 'numForm') {
+    const c = route().c, f = $('nf').value, val = units($('nv').value, $('nu').value, FIGS[f].share), end = $('nd').value, src = $('ns').value.trim();
+    if (val === null) { $('tyerr').textContent = 'That amount is not a number. Use digits, with a minus sign for a loss.'; return; }
+    if (!src) { $('tyerr').textContent = 'Every number needs a source.'; return; }
+    if (end > new Date().toLocaleDateString('sv-SE')) { $('tyerr').textContent = 'That year has not ended yet.'; return; }
+    const was = c.nums.slice(), old = c.nums.find(n => n.fig === f && n.end === end);
+    c.nums = c.nums.filter(n => n !== old); c.nums.push({ id: newId(), fig: f, end, val, src, t: Date.now() }); touch(c); save(); R(); $('typed').open = true; $('nf').value = f; $('nu').value = FIGS[f].share ? '1' : '1000000'; $('nf').focus();
+    toast(`${old ? 'Replaced' : 'Saved'}: ${FIGS[f].name}, ${money(val, f)}.`, () => { c.nums = was; touch(c); save(); R(); });
+  }
+  if (e.target.id === 'addForm') {
+    let name = $('aname').value.trim(), tk = $('atk').value.trim().toUpperCase(), cik = 0;
+    const err = m => { if ($('aerr')) $('aerr').textContent = m; if ($('abtn')) $('abtn').disabled = false; };
+    err('');
+    if ($('acik').value.trim() && !(cik = cikOf($('acik').value))) return err('The SEC company number is digits only.');
+    if (!name && !tk && !cik) return err('Fill in a name, a ticker or an SEC company number.');
+    // A company that is already here opens instead of being added twice
+    const twin = () => { const t = live().find(c => (cik && c.cik === cik) || (tk && c.tk === tk)); if (t) { toast(`${t.name} is already here.`); go('c/' + t.id); } return t; };
+    if (twin()) return;
+    // The SEC fills in what was left empty, when it can
+    if (cik ? !name || !tk : !!tk) {
+      $('abtn').disabled = true;
+      try { const co = await sec(cik ? { cik } : { ticker: tk }); if (cik || !name) { name = name || co.name; tk = tk || co.ticker; } cik = co.cik; }
+      catch (x) { if (!name) return err(x.message + ' Or type a name to add it without the SEC.'); }
+      if (!$('addForm')) return;
+    }
+    if (twin()) return;
+    const c = blank(name, tk, cik); S.companies.push(c); save(); location.replace('#c/' + c.id);
+  }
+});
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+addEventListener('hashchange', () => { flush(); R(); });
+DARK.addEventListener('change', theme);
+
+// A copy that sync brought from another device. Throws when it isn't this app's data, so sync keeps what is here.
+function applySync(d) {
+  const n = upgrade(d); if (!n) throw new Error('not Big Goldie data');
+  clearTimeout(timer); timer = 0; S = n; pending = {}; save(); theme(); R();
+}
+// Redraws only the sync card and only what changed in it, so a half-typed email stays put
+function syncCard() {
+  const at = $('sync'); if (!at) return;
+  const t = document.createElement('template'); t.innerHTML = CloudSync.view(); morph(at, t.content);
+}
+function morph(a, b) {
+  const A = [...a.childNodes], B = [...b.childNodes];
+  B.forEach((n, i) => {
+    const o = A[i];
+    if (!o) return a.appendChild(n);
+    if (o.nodeName !== n.nodeName) return o.replaceWith(n);
+    if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
+    for (const x of [...o.attributes]) if (!n.hasAttribute(x.name)) o.removeAttribute(x.name);
+    for (const x of n.attributes) if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value);
+    morph(o, n);
+  });
+  A.slice(B.length).forEach(n => n.remove());
+}
+
+load(); theme();
+// Sync across devices (sync.js): off until the person signs in
+CloudSync.init({ app: 'goldie', name: 'Big Goldie', key: KEY, what: 'your research', version: () => MIGRATIONS.length, btn: '', btn2: 'quiet', card: b => `<section class="card"><h2>Sync across devices</h2>${b}</section>`, apply: applySync, render: syncCard });
+R();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => Guard.note('service worker: ' + e.message));
+// Someone with saved data is asked to keep it now; a new person after their first save
+(fresh ? Guard.check() : Guard.keep()).then(() => { if (route().a === 'settings') R(); });
+</script>
 </body></html>
