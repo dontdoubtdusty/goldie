@@ -30,7 +30,7 @@ Ten-second version: open the app and see which picks need a review and how each 
   test under "Risky part first" passes). I confirm each number before it is saved. Each has a source and date. Typing
   them in is the fallback.
 - Old ratings and reasons are kept with their dates, never overwritten (GS4).
-- Tap a term for a one-sentence meaning (GT1). One made-up example company, easy to clear (GT2).
+- Tap a term for a one-sentence meaning (GT1). One example company, easy to clear (GT2): Coca-Cola, real numbers and sample opinions (owner, 2026-12-23).
 - "What would prove me wrong": required before logging a pick.
 - Drafts save by themselves.
 

@@ -104,7 +104,7 @@ try {
   ok('question has code, ratings, numbers', q.includes('Check code ' + code) && q.includes('Risks (strong means low risk): Weak. reason for risks') && q.includes('Dividends per share: 2024-12 $1.3344'), q);
   await p.send('Browser.grantPermissions', { origin: URL0.slice(0, -1), permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'] }); await tap('[data-a=copy]'); await sleep(150); ok('copy', (await ev('navigator.clipboard.readText()')).replace(/\r/g, '') === q);
   const exCode = await ev(`JSON.parse(localStorage['goldie-v1']).companies.find(c=>c.example).challenge.code`), put = v => ev(`(()=>{const a=document.getElementById('ans');a.value=${JSON.stringify(v)};a.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.card > [data-a=saveans]').click()})()`);
-  await put(`Check code ${exCode}\nBad`); ok('wrong company caught', (await text()).includes('looks like the answer for Golden Biscuit') && (await S('.challenge.log.length')) === 0); await look('step-claude-mismatch');
+  await put(`Check code ${exCode}\nBad`); ok('wrong company caught', (await text()).includes('looks like the answer for Coca-Cola') && (await S('.challenge.log.length')) === 0); await look('step-claude-mismatch');
   await put('no code at all'); ok('missing code caught', (await text()).includes('check code, so it may') && (await S('.challenge.log.length')) === 0);
   await put(`Check code ${code}\n<img src=x onerror="window.hacked=1"> too pricey`); await sleep(200);
   ok('right answer saved as plain text', (await S('.challenge.log.length')) === 1 && !(await ev('window.hacked')) && (await text()).includes('<img src=x'));
@@ -149,9 +149,19 @@ try {
     const aside = await ev(`Object.entries(localStorage).some(([k,v])=>k.includes('unreadable')&&v===${JSON.stringify(raw)})`); ok('bad save: ' + raw.slice(0, 30), aside || raw.includes('null'));
     if (raw.includes('null')) { await hash('c/z/business'); ok('odd company still opens', (await text()).includes('Your rating')); }
   }
+  // The old made-up example becomes Coca-Cola on update; an edited one is kept, a cleared one stays cleared
+  const v1 = JSON.stringify(Object.values(JSON.parse(fs.readFileSync(new URL('./fixtures/v1-example.json', import.meta.url), 'utf8'))).map(x => { try { return JSON.parse(x); } catch (e) {} }).find(x => x && x.companies));
+  for (const [what, edit, want] of [['untouched', () => {}, 'Coca-Cola'], ['edited', c => { c.at += 60000; }, 'Coca-Cola,Golden Biscuit Company'], ['cleared', c => { c.deleted = true; }, '']]) {
+    const d = JSON.parse(v1), old = d.companies.find(c => c.example); old.at = old.nums[0].t; edit(old);
+    await goto(URL0 + 'manifest.webmanifest'); await ev(`localStorage.clear();localStorage['goldie-v1']=${JSON.stringify(JSON.stringify(d))}`); await goto(URL0); await until(`document.querySelector('#app').children.length`); await goto(URL0 + 'manifest.webmanifest'); await goto(URL0); await until(`document.querySelector('#app').children.length`);
+    const got = await ev(`JSON.parse(localStorage['goldie-v1']).companies.filter(c=>!c.deleted&&(c.name==='Coca-Cola'||c.name.startsWith('Golden'))).map(c=>c.name).sort().join()`); ok('old example, ' + what, got === want, got);
+  }
+  await ev(`localStorage.clear()`); await goto(URL0); await until(`document.querySelector('.co')`); await tap('.co'); const ko = (await ev('location.hash')).slice(1);
+  for (const s of ['how', 'nums', 'dividend', 'price', 'risks', 'wrong', 'claude']) { await hash(ko + '/' + s); await look('example-' + s); }
+  await hash(ko + '/dividend'); ok('the example sums agree with its words', (await text()).includes('Your numbers say 67%') && (await text()).includes('Your numbers say 166%')); await hash('');
   // Offline
   await ev('navigator.serviceWorker.ready.then(()=>1)'); await sleep(500); await new Promise(r => { server.close(r); server.closeAllConnections(); });
   await goto(URL0); await until(`document.querySelector('.co')`); ok('opens with no connection', await ev(`document.fonts.load('600 20px Fredoka').then(f=>f.length>0)`));
-  await hash('c/z/nums'); ok('no script errors', !p.errors.length, p.errors.join('\n'));
+  await tap('.co'); await hash((await ev('location.hash')).slice(1) + '/nums'); ok('numbers open with no connection', (await text()).includes('Saved numbers')); ok('no script errors', !p.errors.length, p.errors.join('\n'));
 } catch (e) { bad++; console.log('STOPPED', e.message); if (SHOTS) await p.shot(path.join(SHOTS, 'stopped.png')); }
 console.log(`${n} checks, ${bad} failed\n${bad ? 'GOLDIE FAILED' : 'GOLDIE OK'}`); p.close(); process.exit(bad ? 1 : 0);

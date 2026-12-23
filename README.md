@@ -15,7 +15,7 @@ On the PC, open the same address, or double-click **Open Big Goldie.bat** in thi
 separate research; move it across with a backup.
 
 ## Usage
-Press **Add a company** and work through the nine steps, or open the made-up example to see a finished page. Everything
+Press **Add a company** and work through the nine steps, or open the Coca-Cola example to see a finished page (real numbers, sample opinions). Everything
 you type saves by itself; a rating counts once you press **Save rating**. If you started it with the .bat, keep
 the small window open while you fetch numbers.
 

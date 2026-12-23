@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0 (2026-12-23)
+- The example is now a real company, Coca-Cola: five years of its real numbers, each linked to its filing, with sample ratings and reasons for every step. It replaces the made-up biscuit company, unless you had changed that one.
+
 ## 0.3.1 (2026-12-23)
 - Behind-the-scenes tidy-up: the shared Big app color names.
 
