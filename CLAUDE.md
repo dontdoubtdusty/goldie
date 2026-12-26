@@ -23,7 +23,7 @@ Big Shiny and Big Punchy. Phase 1 (Research) is built, 0.1.0; the pick log and t
 
 ## Version
 `<span class="ver">` in the header of `index.html`, like the Big apps, plus a row in
-`claude/versioning.md` (master in the root).
+`../claude/versioning.md` (master in the root).
 
 ## Project rules
 - A research notebook, not financial advice. It never places trades.
