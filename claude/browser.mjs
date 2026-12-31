@@ -4,7 +4,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export async function openPhone({ port = 9345, width = 412, height = 915, dark = false } = {}) {
   const exe = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
   const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'goldie-check-'));
-  const edge = spawn(exe, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
+  const edge = spawn(exe, ['--headless=new', '--disable-features=msWindowTabManagerPublic', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--disable-extensions', 'about:blank'], { stdio: 'ignore' });
   process.on('exit', () => { edge.kill(); for (let i = 0; i < 40 && fs.existsSync(prof); i++) { try { fs.rmSync(prof, { recursive: true, force: true }); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } } });
   let list; for (let i = 0; i < 60 && !list; i++) { await sleep(150); try { list = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch (e) {} }
   const ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl), wait = new Map(), errors = []; let id = 0, answer = true;
